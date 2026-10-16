@@ -1,5 +1,5 @@
 appId: com.itam.agent
-productName: ITAM
+productName: ITAM Server Agent
 directories:
   output: dist-agent
 asar: false
