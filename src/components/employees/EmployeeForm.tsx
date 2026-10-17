@@ -161,18 +161,21 @@ export default function EmployeeForm({ employee, onClose, onSaved }: EmployeeFor
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Phòng ban <span className="text-red-500">*</span>
             </label>
-            <select
+            <input
               name="department"
+              type="text"
+              list="department-list"
               value={form.department}
               onChange={handleChange}
               required
+              placeholder="Nhập tên phòng ban (ví dụ: Phòng IT, Kế toán...)"
               className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">-- Chọn phòng ban --</option>
+            />
+            <datalist id="department-list">
               {DEPARTMENTS.map((d) => (
-                <option key={d} value={d}>{d}</option>
+                <option key={d} value={d} />
               ))}
-            </select>
+            </datalist>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">

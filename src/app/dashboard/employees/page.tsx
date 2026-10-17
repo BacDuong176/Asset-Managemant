@@ -114,7 +114,9 @@ export default function EmployeesPage() {
           className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
           <option value="">Tất cả phòng ban</option>
-          {DEPARTMENTS.map((d) => <option key={d} value={d}>{d}</option>)}
+          {Array.from(new Set([...DEPARTMENTS, ...employees.map((e) => e.department).filter(Boolean)])).map((d) => (
+            <option key={d} value={d}>{d}</option>
+          ))}
         </select>
         <select
           value={status}
