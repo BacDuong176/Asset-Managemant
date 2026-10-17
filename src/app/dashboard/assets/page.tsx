@@ -23,6 +23,7 @@ import {
   Package,
   AlertTriangle,
   RefreshCw,
+  FileSpreadsheet,
 } from 'lucide-react';
 import AssetForm from '@/components/assets/AssetForm';
 import QRScanner from '@/components/assets/QRScanner';
@@ -110,6 +111,8 @@ export default function AssetsPage() {
   const [importLoading, setImportLoading] = useState(false);
   const [importResult, setImportResult] = useState<{
     success: number;
+    created?: number;
+    updated?: number;
     errors: { row: number; message: string }[];
     message: string;
   } | null>(null);
@@ -167,6 +170,10 @@ export default function AssetsPage() {
       .finally(() => setDeletingId(null));
   }
 
+  function handleDownloadTemplate() {
+    window.open('/api/assets/import', '_blank');
+  }
+
   function handleExport() {
     const params = new URLSearchParams();
     if (category) params.set('category', category);
@@ -220,28 +227,36 @@ export default function AssetsPage() {
             {data ? `${data.total} tài sản` : 'Đang tải...'}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setShowQRScanner(true)}
-            className="flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-lg text-sm hover:bg-gray-50 transition-colors"
+            className="flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-lg text-sm hover:bg-gray-50 transition-colors shadow-sm"
           >
             <QrCode className="w-4 h-4" />
             Quét QR
           </button>
           <button
-            onClick={handleExport}
-            className="flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-lg text-sm hover:bg-gray-50 transition-colors"
+            onClick={handleDownloadTemplate}
+            title="Tải file mẫu Excel chuẩn để điền danh sách tài sản phần cứng"
+            className="flex items-center gap-1.5 px-3 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors shadow-sm"
           >
-            <Download className="w-4 h-4" />
+            <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+            Tải file mẫu
+          </button>
+          <button
+            onClick={handleExport}
+            className="flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-lg text-sm hover:bg-gray-50 transition-colors shadow-sm"
+          >
+            <Download className="w-4 h-4 text-blue-600" />
             Export Excel
           </button>
-          <label className="flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-lg text-sm hover:bg-gray-50 transition-colors cursor-pointer">
+          <label className="flex items-center gap-2 px-3 py-2 border border-gray-200 rounded-lg text-sm hover:bg-gray-50 transition-colors shadow-sm cursor-pointer">
             {importLoading ? (
-              <RefreshCw className="w-4 h-4 animate-spin" />
+              <RefreshCw className="w-4 h-4 animate-spin text-blue-600" />
             ) : (
-              <Upload className="w-4 h-4" />
+              <Upload className="w-4 h-4 text-indigo-600" />
             )}
-            Import Excel
+            {importLoading ? 'Đang import...' : 'Import Excel'}
             <input
               ref={importRef}
               type="file"
@@ -256,7 +271,7 @@ export default function AssetsPage() {
               setEditingAsset(null);
               setShowForm(true);
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 transition-colors shadow-sm"
           >
             <Plus className="w-4 h-4" />
             Thêm mới
@@ -264,34 +279,45 @@ export default function AssetsPage() {
         </div>
       </div>
 
+      <div className="flex justify-end -mt-3">
+        <span className="text-xs text-gray-500 bg-gray-50 px-2.5 py-1 rounded-md border border-gray-200">
+          💡 Tự động lọc các cột cần thiết từ file Excel nhiều cột &amp; <b>ghi đè thông tin</b> khi trùng Mã TS hoặc Serial.
+        </span>
+      </div>
+
       {/* Import Result */}
       {importResult && (
         <div
-          className={`rounded-lg border p-4 text-sm ${
-            importResult.errors.length > 0
-              ? 'bg-yellow-50 border-yellow-200'
-              : 'bg-green-50 border-green-200'
+          className={`rounded-xl border p-4 text-sm transition-all shadow-sm ${
+            importResult.errors && importResult.errors.length > 0 && importResult.success === 0
+              ? 'bg-red-50 border-red-200 text-red-800'
+              : importResult.errors && importResult.errors.length > 0
+              ? 'bg-amber-50 border-amber-200 text-amber-800'
+              : 'bg-emerald-50 border-emerald-200 text-emerald-800'
           }`}
         >
-          <div className="flex items-start justify-between">
+          <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="font-medium">{importResult.message}</p>
-              {importResult.errors.length > 0 && (
-                <ul className="mt-2 space-y-1 text-xs text-red-600">
-                  {importResult.errors.slice(0, 5).map((e, i) => (
-                    <li key={i}>
-                      Dòng {e.row}: {e.message}
-                    </li>
-                  ))}
-                  {importResult.errors.length > 5 && (
-                    <li>...và {importResult.errors.length - 5} lỗi khác</li>
-                  )}
-                </ul>
+              <p className="font-semibold text-base">{importResult.message}</p>
+              {importResult.errors && importResult.errors.length > 0 && (
+                <div className="mt-2 text-xs">
+                  <p className="font-medium mb-1">Chi tiết các dòng bị lỗi:</p>
+                  <ul className="list-disc list-inside space-y-1 max-h-36 overflow-y-auto pl-1">
+                    {importResult.errors.slice(0, 10).map((e, i) => (
+                      <li key={i}>
+                        {e.row > 0 ? `Dòng ${e.row}: ` : ''}{e.message}
+                      </li>
+                    ))}
+                    {importResult.errors.length > 10 && (
+                      <li className="font-medium">...và {importResult.errors.length - 10} lỗi khác</li>
+                    )}
+                  </ul>
+                </div>
               )}
             </div>
             <button
               onClick={() => setImportResult(null)}
-              className="text-gray-400 hover:text-gray-600 ml-4"
+              className="text-gray-400 hover:text-gray-600 text-lg leading-none"
             >
               ✕
             </button>

@@ -123,8 +123,8 @@ export default function AssetForm({ asset, onSuccess, onClose }: AssetFormProps)
       newErrors.name = 'Tên thiết bị là bắt buộc';
     }
 
-    if (!formData.category) {
-      newErrors.category = 'Vui lòng chọn danh mục';
+    if (!formData.category.trim()) {
+      newErrors.category = 'Vui lòng nhập hoặc chọn danh mục';
     }
 
     if (formData.purchaseDate && formData.warrantyExpiry) {
@@ -236,19 +236,27 @@ export default function AssetForm({ asset, onSuccess, onClose }: AssetFormProps)
                 required
                 error={errors.category}
               >
-                <select
+                <input
+                  type="text"
                   name="category"
+                  list="asset-category-list"
                   value={formData.category}
                   onChange={handleChange}
+                  placeholder="Chọn hoặc nhập danh mục (VD: Laptop, Máy in, Máy chủ...)"
                   className="form-input"
-                >
-                  <option value="">— Chọn danh mục —</option>
+                />
+                <datalist id="asset-category-list">
                   {CATEGORIES.map((c) => (
-                    <option key={c.value} value={c.value}>
+                    <option key={c.value} value={c.label}>
                       {c.label}
                     </option>
                   ))}
-                </select>
+                  <option value="Máy chủ (Server)" />
+                  <option value="Thiết bị hội nghị / Camera" />
+                  <option value="Bộ lưu điện (UPS)" />
+                  <option value="Ổ cứng / Thiết bị lưu trữ" />
+                  <option value="Phụ kiện / Chuột / Bàn phím" />
+                </datalist>
               </FormField>
 
               {/* Name */}
