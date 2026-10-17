@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import EmployeeForm from '@/components/employees/EmployeeForm';
+import { Download, Upload, FileSpreadsheet, Plus, RefreshCw, X, AlertCircle, CheckCircle2 } from 'lucide-react';
 
 interface Employee {
   id: string;
@@ -79,23 +80,171 @@ export default function EmployeesPage() {
     }
   };
 
+  const [importLoading, setImportLoading] = useState(false);
+  const [importResult, setImportResult] = useState<{
+    success: number;
+    created?: number;
+    updated?: number;
+    errors: { row: number; message: string }[];
+    message: string;
+  } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleExport = () => {
+    const params = new URLSearchParams();
+    if (search) params.set('search', search);
+    if (department) params.set('department', department);
+    if (status) params.set('status', status);
+    window.open(`/api/employees/export?${params.toString()}`, '_blank');
+  };
+
+  const handleDownloadTemplate = () => {
+    window.open('/api/employees/import', '_blank');
+  };
+
+  const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setImportLoading(true);
+    setImportResult(null);
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const res = await fetch('/api/employees/import', {
+        method: 'POST',
+        body: formData,
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setImportResult({
+          success: 0,
+          created: 0,
+          updated: 0,
+          errors: json.errors || [{ row: 0, message: json.error || 'Lỗi xử lý file' }],
+          message: json.error || 'Lỗi khi import file Excel',
+        });
+      } else {
+        setImportResult(json);
+        fetchEmployees();
+      }
+    } catch {
+      setImportResult({
+        success: 0,
+        created: 0,
+        updated: 0,
+        errors: [{ row: 0, message: 'Lỗi kết nối máy chủ' }],
+        message: 'Không thể kết nối đến máy chủ để tải file lên',
+      });
+    } finally {
+      setImportLoading(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
   const totalPages = Math.ceil(total / limit);
 
   return (
     <div className="p-6 space-y-5">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-800">Quản lý Nhân viên</h1>
-          <p className="text-sm text-gray-500 mt-0.5">Danh sách nhân viên và thiết bị được cấp phát</p>
+          <p className="text-sm text-gray-500 mt-0.5">Danh sách nhân viên ({total} người) và thiết bị được cấp phát</p>
         </div>
-        <button
-          onClick={() => { setEditEmployee(null); setShowForm(true); }}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors shadow-sm"
-        >
-          + Thêm nhân viên
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={handleDownloadTemplate}
+            title="Tải file mẫu Excel chuẩn để điền danh sách nhân viên"
+            className="flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors shadow-sm"
+          >
+            <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+            Tải file mẫu
+          </button>
+          <button
+            onClick={handleExport}
+            title="Xuất danh sách nhân viên ra file Excel"
+            className="flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors shadow-sm"
+          >
+            <Download className="w-4 h-4 text-blue-600" />
+            Export Excel
+          </button>
+          <label
+            title="Nhập danh sách nhân viên từ file Excel (.xlsx, .xls)"
+            className="flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors shadow-sm cursor-pointer"
+          >
+            {importLoading ? (
+              <RefreshCw className="w-4 h-4 animate-spin text-blue-600" />
+            ) : (
+              <Upload className="w-4 h-4 text-indigo-600" />
+            )}
+            {importLoading ? 'Đang import...' : 'Import Excel'}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".xlsx,.xls"
+              className="hidden"
+              onChange={handleImport}
+              disabled={importLoading}
+            />
+          </label>
+          <button
+            onClick={() => { setEditEmployee(null); setShowForm(true); }}
+            className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors shadow-sm"
+          >
+            <Plus className="w-4 h-4" />
+            Thêm nhân viên
+          </button>
+        </div>
       </div>
+
+      {/* Import Notification Banner */}
+      {importResult && (
+        <div
+          className={`rounded-xl border p-4 text-sm transition-all shadow-sm ${
+            importResult.errors && importResult.errors.length > 0 && importResult.success === 0
+              ? 'bg-red-50 border-red-200 text-red-800'
+              : importResult.errors && importResult.errors.length > 0
+              ? 'bg-amber-50 border-amber-200 text-amber-800'
+              : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+          }`}
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-2.5">
+              {importResult.errors && importResult.errors.length > 0 && importResult.success === 0 ? (
+                <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+              ) : importResult.errors && importResult.errors.length > 0 ? (
+                <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+              ) : (
+                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+              )}
+              <div>
+                <p className="font-semibold text-base">{importResult.message}</p>
+                {importResult.errors && importResult.errors.length > 0 && (
+                  <div className="mt-2 text-xs">
+                    <p className="font-medium mb-1">Chi tiết các dòng bị lỗi:</p>
+                    <ul className="list-disc list-inside space-y-1 max-h-36 overflow-y-auto pl-1">
+                      {importResult.errors.map((err, idx) => (
+                        <li key={idx}>
+                          {err.row > 0 ? `Dòng ${err.row}: ` : ''}{err.message}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </div>
+            <button
+              onClick={() => setImportResult(null)}
+              className="text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-black/5"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
