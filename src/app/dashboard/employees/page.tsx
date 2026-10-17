@@ -200,6 +200,12 @@ export default function EmployeesPage() {
         </div>
       </div>
 
+      <div className="flex justify-end -mt-3">
+        <span className="text-xs text-gray-500 bg-gray-50 px-2.5 py-1 rounded-md border border-gray-200">
+          💡 Tự động lọc các cột cần thiết từ file Excel nhiều cột &amp; <b>ghi đè thông tin</b> khi trùng Mã NV hoặc Email.
+        </span>
+      </div>
+
       {/* Import Notification Banner */}
       {importResult && (
         <div

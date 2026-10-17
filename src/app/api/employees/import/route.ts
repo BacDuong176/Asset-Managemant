@@ -4,64 +4,203 @@ import * as XLSX from 'xlsx';
 
 export const dynamic = 'force-dynamic';
 
+// Bảng ánh xạ tiêu đề cột (hỗ trợ chính xác các biến thể tiếng Việt có dấu, không dấu, viết tắt, tiếng Anh)
 const HEADER_MAP: Record<string, string> = {
   // Mã nhân viên
   'mã nhân viên': 'employeeCode',
   'mã nv': 'employeeCode',
-  'ma nhan vien': 'employeeCode',
+  'manv': 'employeeCode',
   'ma nv': 'employeeCode',
+  'ma nhan vien': 'employeeCode',
+  'mã_nv': 'employeeCode',
+  'ma_nv': 'employeeCode',
+  'mnv': 'employeeCode',
+  'mã số': 'employeeCode',
+  'ma so': 'employeeCode',
+  'mã số nv': 'employeeCode',
+  'ma so nv': 'employeeCode',
+  'mã số nhân viên': 'employeeCode',
+  'ma so nhan vien': 'employeeCode',
+  'mã cán bộ': 'employeeCode',
+  'ma can bo': 'employeeCode',
+  'mcb': 'employeeCode',
+  'mã công nhân': 'employeeCode',
+  'mã định danh': 'employeeCode',
+  'mã ns': 'employeeCode',
   'employee code': 'employeeCode',
   'employeecode': 'employeeCode',
+  'emp code': 'employeeCode',
+  'emp_code': 'employeeCode',
+  'employee id': 'employeeCode',
+  'employeeid': 'employeeCode',
+  'empid': 'employeeCode',
+  'emp id': 'employeeCode',
+  'emp_id': 'employeeCode',
+  'staff id': 'employeeCode',
+  'staffid': 'employeeCode',
+  'staff code': 'employeeCode',
+  'staffcode': 'employeeCode',
+  'staff no': 'employeeCode',
+  'staffno': 'employeeCode',
+  'id nv': 'employeeCode',
   'code': 'employeeCode',
 
-  // Họ và tên
+  // Họ và tên (Cả họ lẫn tên)
   'họ và tên': 'fullName',
   'họ tên': 'fullName',
   'ho va ten': 'fullName',
   'ho ten': 'fullName',
   'họ và tên nhân viên': 'fullName',
-  'tên': 'fullName',
-  'ten': 'fullName',
+  'ho va ten nhan vien': 'fullName',
+  'họ tên nhân viên': 'fullName',
+  'ho ten nhan vien': 'fullName',
+  'họ tên nv': 'fullName',
+  'ho ten nv': 'fullName',
+  'họ và tên cán bộ': 'fullName',
+  'họ tên cán bộ': 'fullName',
+  'cán bộ nhân viên': 'fullName',
+  'cbcnv': 'fullName',
+  'tên nhân viên': 'fullName',
+  'ten nhan vien': 'fullName',
   'full name': 'fullName',
   'fullname': 'fullName',
+  'full_name': 'fullName',
+  'employee name': 'fullName',
+  'employeename': 'fullName',
+  'staff name': 'fullName',
+  'staffname': 'fullName',
   'name': 'fullName',
+
+  // Tách riêng: Họ / Họ đệm & Tên
+  'họ': 'lastName',
+  'ho': 'lastName',
+  'họ đệm': 'lastName',
+  'ho dem': 'lastName',
+  'họ và tên đệm': 'lastName',
+  'ho va ten dem': 'lastName',
+  'họ và chữ lót': 'lastName',
+  'ho va chu lot': 'lastName',
+  'họ lót': 'lastName',
+  'ho lot': 'lastName',
+  'last name': 'lastName',
+  'lastname': 'lastName',
+  'surname': 'lastName',
+
+  'tên': 'firstName',
+  'ten': 'firstName',
+  'tên gọi': 'firstName',
+  'ten goi': 'firstName',
+  'first name': 'firstName',
+  'firstname': 'firstName',
 
   // Email
   'email': 'email',
+  'e-mail': 'email',
+  'mail': 'email',
   'thư điện tử': 'email',
   'thu dien tu': 'email',
-  'mail': 'email',
+  'hòm thư': 'email',
+  'hom thu': 'email',
+  'địa chỉ email': 'email',
+  'dia chi email': 'email',
+  'địa chỉ mail': 'email',
+  'dia chi mail': 'email',
+  'email công ty': 'email',
+  'email cty': 'email',
+  'mail công ty': 'email',
+  'work email': 'email',
+  'company email': 'email',
+  'corporate email': 'email',
 
-  // Phòng ban
+  // Phòng ban / Bộ phận
   'phòng ban': 'department',
   'phong ban': 'department',
   'bộ phận': 'department',
   'bo phan': 'department',
   'phòng': 'department',
   'phong': 'department',
+  'ban': 'department',
+  'khối': 'department',
+  'khoi': 'department',
+  'khoa': 'department',
+  'đơn vị': 'department',
+  'don vi': 'department',
+  'trung tâm': 'department',
+  'trung tam': 'department',
+  'tổ': 'department',
+  'to': 'department',
+  'nhóm': 'department',
+  'chi nhánh': 'department',
+  'chi nhanh': 'department',
+  'văn phòng': 'department',
+  'van phong': 'department',
+  'phân xưởng': 'department',
+  'xưởng': 'department',
+  'tên phòng ban': 'department',
+  'tên bộ phận': 'department',
   'department': 'department',
+  'dept': 'department',
+  'dept.': 'department',
+  'division': 'department',
+  'div': 'department',
+  'unit': 'department',
+  'section': 'department',
+  'team': 'department',
+  'branch': 'department',
 
-  // Chức vụ
+  // Chức vụ / Vị trí
   'chức vụ': 'position',
   'chuc vu': 'position',
+  'chức danh': 'position',
+  'chuc danh': 'position',
   'vị trí': 'position',
   'vi tri': 'position',
+  'vị trí công việc': 'position',
+  'vi tri cong viec': 'position',
+  'công việc': 'position',
+  'cong viec': 'position',
+  'cấp bậc': 'position',
+  'cap bac': 'position',
+  'nhiệm vụ': 'position',
+  'nhiem vu': 'position',
   'position': 'position',
+  'pos': 'position',
+  'job title': 'position',
+  'jobtitle': 'position',
+  'job_title': 'position',
   'title': 'position',
   'role': 'position',
+  'designation': 'position',
 
   // Trạng thái
   'trạng thái': 'status',
   'trang thai': 'status',
   'tình trạng': 'status',
+  'tinh trang': 'status',
+  'tình trạng làm việc': 'status',
+  'tinh trang lam viec': 'status',
+  'tình trạng công tác': 'status',
+  'tinh trang cong tac': 'status',
   'status': 'status',
+  'state': 'status',
 };
+
+// Từ khóa phụ để nhận diện dòng tiêu đề (ví dụ STT, Giới tính, CCCD...)
+const HEADER_KEYWORD_INDICATORS = new Set([
+  ...Object.keys(HEADER_MAP),
+  'stt', 'số thứ tự', 'so thu tu', 'no', 'no.', 'giới tính', 'gioi tinh', 'gender',
+  'ngày sinh', 'ngay sinh', 'dob', 'số điện thoại', 'so dien thoai', 'sđt', 'sdt', 'phone',
+  'địa chỉ', 'dia chi', 'cccd', 'cmnd', 'ghi chú', 'ghi chu', 'notes', 'lương', 'ngày vào'
+]);
 
 const STATUS_REVERSE_MAP: Record<string, string> = {
   'đang làm việc': 'ACTIVE',
   'dang lam viec': 'ACTIVE',
   'hoạt động': 'ACTIVE',
   'active': 'ACTIVE',
+  'đang công tác': 'ACTIVE',
+  'thử việc': 'ACTIVE',
+  'chính thức': 'ACTIVE',
   'đã nghỉ việc': 'INACTIVE',
   'da nghi viec': 'INACTIVE',
   'đã nghỉ': 'INACTIVE',
@@ -72,12 +211,51 @@ const STATUS_REVERSE_MAP: Record<string, string> = {
   'dang nghi phep': 'ON_LEAVE',
   'nghỉ phép': 'ON_LEAVE',
   'tạm nghỉ': 'ON_LEAVE',
+  'thai sản': 'ON_LEAVE',
   'on leave': 'ON_LEAVE',
   'on_leave': 'ON_LEAVE',
 };
 
-function normalizeHeader(header: string): string {
-  return header.toLowerCase().trim().replace(/[\t\r\n]+/g, ' ');
+function normalizeHeader(header: unknown): string {
+  if (!header) return '';
+  return String(header).toLowerCase().trim().replace(/[\t\r\n\s]+/g, ' ');
+}
+
+// Hàm nhận diện trường thông minh (kết hợp exact match và partial match)
+function resolveField(headerText: unknown): string | null {
+  const norm = normalizeHeader(headerText);
+  if (!norm) return null;
+
+  // 1. Khớp chính xác
+  if (HEADER_MAP[norm]) return HEADER_MAP[norm];
+
+  // 2. Khớp từng phần thông minh (cho các tiêu đề dạng "Phòng ban / Bộ phận", "Họ và tên NV (tiếng Việt)", ...)
+  if (norm.includes('họ và tên') || norm.includes('họ tên') || norm.includes('full name') || norm.includes('tên nv') || norm.includes('tên nhân viên')) {
+    return 'fullName';
+  }
+  if (norm.includes('họ đệm') || norm.includes('họ và tên đệm') || norm.includes('họ lót') || norm.includes('last name')) {
+    return 'lastName';
+  }
+  if (norm === 'tên' || norm === 'ten' || norm.includes('tên gọi') || norm.includes('first name')) {
+    return 'firstName';
+  }
+  if (norm.includes('mã nv') || norm.includes('mã nhân viên') || norm.includes('employee code') || norm.includes('staff id') || norm.includes('mã định danh')) {
+    return 'employeeCode';
+  }
+  if (norm.includes('email') || norm.includes('e-mail') || norm.includes('thư điện tử') || norm.includes('hòm thư')) {
+    return 'email';
+  }
+  if (norm.includes('phòng ban') || norm.includes('bộ phận') || norm.includes('đơn vị') || norm.includes('department')) {
+    return 'department';
+  }
+  if (norm.includes('chức vụ') || norm.includes('chức danh') || norm.includes('vị trí công việc') || norm.includes('position')) {
+    return 'position';
+  }
+  if (norm.includes('trạng thái') || norm.includes('tình trạng') || norm.includes('status')) {
+    return 'status';
+  }
+
+  return null;
 }
 
 /**
@@ -150,7 +328,7 @@ export async function GET() {
 }
 
 /**
- * POST: Nhập danh sách nhân viên từ file Excel
+ * POST: Nhập danh sách nhân viên từ file Excel (Tự động ghi đè thông tin khi đã tồn tại)
  */
 export async function POST(request: NextRequest) {
   try {
@@ -177,184 +355,234 @@ export async function POST(request: NextRequest) {
     }
 
     const worksheet = workbook.Sheets[sheetName];
-    const rawData = XLSX.utils.sheet_to_json<Record<string, unknown>>(worksheet, {
+
+    // Chuyển sheet sang dạng ma trận mảng 2 chiều (bỏ qua các dòng trống hoàn toàn)
+    const rawMatrix = XLSX.utils.sheet_to_json<unknown[]>(worksheet, {
+      header: 1,
       defval: '',
+      blankrows: false,
     });
 
-    if (rawData.length === 0) {
+    if (rawMatrix.length === 0) {
       return NextResponse.json(
         { error: 'File Excel không có dữ liệu để import' },
         { status: 400 }
       );
     }
 
-    // Map column headers
-    const rawHeaders = Object.keys(rawData[0] || {});
-    const headerMapping: Record<string, string> = {};
+    // Thuật toán dò tìm dòng tiêu đề tốt nhất trong các dòng đầu tiên
+    let bestHeaderRowIndex = 0;
+    let maxScore = -1;
+    let bestColumnIndexToField: Record<number, string> = {};
 
-    for (const raw of rawHeaders) {
-      const norm = normalizeHeader(raw);
-      if (HEADER_MAP[norm]) {
-        headerMapping[raw] = HEADER_MAP[norm];
+    const maxCheckRows = Math.min(rawMatrix.length, 25);
+    for (let r = 0; r < maxCheckRows; r++) {
+      const row = rawMatrix[r] || [];
+      let matchCount = 0;
+      const targetFields = new Set<string>();
+      const colToField: Record<number, string> = {};
+
+      row.forEach((cell, idx) => {
+        const norm = normalizeHeader(cell);
+        if (norm && HEADER_KEYWORD_INDICATORS.has(norm)) {
+          matchCount++;
+        }
+        const field = resolveField(cell);
+        if (field) {
+          targetFields.add(field);
+          colToField[idx] = field;
+        }
+      });
+
+      const hasName = targetFields.has('fullName') || targetFields.has('firstName');
+      const hasCode = targetFields.has('employeeCode');
+      const score = matchCount + (hasName ? 10 : 0) + (hasCode ? 5 : 0);
+
+      if (score > maxScore) {
+        maxScore = score;
+        bestHeaderRowIndex = r;
+        bestColumnIndexToField = colToField;
       }
     }
 
-    if (!Object.values(headerMapping).includes('fullName')) {
+    // Kiểm tra có tìm thấy trường họ tên không
+    const detectedFields = new Set(Object.values(bestColumnIndexToField));
+    const hasFullName = detectedFields.has('fullName') || detectedFields.has('firstName');
+    if (!hasFullName) {
       return NextResponse.json(
         {
           error:
-            'File Excel thiếu cột "Họ và tên". Vui lòng kiểm tra lại tiêu đề cột trong file.',
+            'File Excel không tìm thấy cột "Họ và tên" (hoặc cột "Tên"). Vui lòng kiểm tra lại tiêu đề bảng.',
         },
         { status: 400 }
       );
     }
 
     const errors: { row: number; message: string }[] = [];
-    const processedEmployees: Array<{
-      employeeCode: string;
-      fullName: string;
-      email: string;
-      department: string;
-      position: string;
-      status: string;
-      rowIndex: number;
-    }> = [];
 
-    // Track duplicates within the Excel file itself
-    const seenCodesInFile = new Set<string>();
-    const seenEmailsInFile = new Set<string>();
+    // Lấy toàn bộ nhân viên hiện có từ database
+    const allExistingEmployees = await prisma.employee.findMany({
+      select: {
+        id: true,
+        employeeCode: true,
+        email: true,
+        department: true,
+        position: true,
+        status: true,
+        fullName: true,
+      },
+    });
 
-    // Get current total count for generating sequential fallback codes if needed
-    const currentTotalCount = await prisma.employee.count();
+    const existingByCode = new Map(allExistingEmployees.map((e) => [e.employeeCode.toLowerCase(), e]));
+    const existingByEmail = new Map(allExistingEmployees.map((e) => [e.email.toLowerCase(), e]));
 
-    for (let i = 0; i < rawData.length; i++) {
-      const rawRow = rawData[i];
-      const rowNum = i + 2; // Excel row numbering (1-indexed + header)
+    const usedCodes = new Set(allExistingEmployees.map((e) => e.employeeCode.toLowerCase()));
+    const usedEmails = new Set(allExistingEmployees.map((e) => e.email.toLowerCase()));
 
-      // Map values
-      const mapped: Record<string, string> = {};
-      for (const [rawKey, val] of Object.entries(rawRow)) {
-        const targetField = headerMapping[rawKey];
-        if (targetField) {
-          mapped[targetField] = String(val ?? '').trim();
-        }
-      }
-
-      const fullName = mapped.fullName;
-      if (!fullName) {
-        errors.push({ row: rowNum, message: 'Họ và tên không được để trống' });
-        continue;
-      }
-
-      // Generate or use employeeCode
-      let employeeCode = mapped.employeeCode;
-      if (!employeeCode) {
-        employeeCode = `NV${String(currentTotalCount + i + 1).padStart(4, '0')}`;
-      }
-
-      // Generate or use email
-      let email = mapped.email;
-      if (!email) {
-        email = `${employeeCode.toLowerCase()}@company.local`;
-      }
-
-      // Check duplicates within file
-      if (seenCodesInFile.has(employeeCode.toLowerCase())) {
-        errors.push({
-          row: rowNum,
-          message: `Mã nhân viên "${employeeCode}" bị trùng lặp trong file Excel`,
-        });
-        continue;
-      }
-      seenCodesInFile.add(employeeCode.toLowerCase());
-
-      if (seenEmailsInFile.has(email.toLowerCase())) {
-        errors.push({
-          row: rowNum,
-          message: `Email "${email}" bị trùng lặp trong file Excel`,
-        });
-        continue;
-      }
-      seenEmailsInFile.add(email.toLowerCase());
-
-      // Normalize status
-      const rawStatus = (mapped.status || '').toLowerCase().trim();
-      const status = STATUS_REVERSE_MAP[rawStatus] || 'ACTIVE';
-
-      const department = mapped.department || 'Chưa phân loại';
-      const position = mapped.position || 'Nhân viên';
-
-      processedEmployees.push({
-        employeeCode,
-        fullName,
-        email,
-        department,
-        position,
-        status,
-        rowIndex: rowNum,
-      });
-    }
-
-    if (processedEmployees.length === 0) {
-      return NextResponse.json(
-        {
-          success: 0,
-          created: 0,
-          updated: 0,
-          errors,
-          message: 'Không có dòng dữ liệu hợp lệ nào để import',
-        },
-        { status: 400 }
-      );
-    }
-
+    let fallbackCodeCounter = allExistingEmployees.length + 1;
     let createdCount = 0;
     let updatedCount = 0;
 
-    // Process each employee with upsert logic
-    for (const emp of processedEmployees) {
-      try {
-        const existing = await prisma.employee.findFirst({
-          where: {
-            OR: [
-              { employeeCode: emp.employeeCode },
-              { email: emp.email },
-            ],
-          },
-        });
+    // Duyệt qua các dòng dữ liệu (từ dòng ngay sau dòng tiêu đề)
+    const dataRows = rawMatrix.slice(bestHeaderRowIndex + 1);
 
-        if (existing) {
-          // Update existing employee
-          await prisma.employee.update({
-            where: { id: existing.id },
+    for (let i = 0; i < dataRows.length; i++) {
+      const row = (dataRows[i] || []) as unknown[];
+      const excelRowNum = bestHeaderRowIndex + i + 2; // Số thứ tự dòng trên Excel thực tế
+
+      // Lấy dữ liệu theo vị trí cột đã nhận diện
+      const mapped: Record<string, string> = {};
+      for (const [colIdxStr, targetField] of Object.entries(bestColumnIndexToField)) {
+        const cellVal = row[Number(colIdxStr)];
+        if (cellVal !== undefined && cellVal !== null) {
+          mapped[targetField] = String(cellVal).trim();
+        }
+      }
+
+      // Xử lý họ tên: nếu có tách "Họ đệm" và "Tên" thì ghép lại
+      let fullName = mapped.fullName || '';
+      if (!fullName && (mapped.lastName || mapped.firstName)) {
+        fullName = `${mapped.lastName || ''} ${mapped.firstName || ''}`.trim();
+      }
+
+      // Bỏ qua dòng trống hoàn toàn (dòng trắng cuối bảng)
+      if (!fullName && !mapped.employeeCode && !mapped.email) {
+        continue;
+      }
+
+      if (!fullName) {
+        errors.push({
+          row: excelRowNum,
+          message: 'Tên nhân viên không được để trống',
+        });
+        continue;
+      }
+
+      const inputCode = (mapped.employeeCode || '').trim();
+      const inputEmail = (mapped.email || '').trim();
+      const rawStatus = (mapped.status || '').toLowerCase().trim();
+      const mappedStatus = STATUS_REVERSE_MAP[rawStatus];
+
+      // Tìm nhân viên đã tồn tại: Ưu tiên mã nhân viên -> sau đó đến email
+      let targetExisting = null;
+      if (inputCode && existingByCode.has(inputCode.toLowerCase())) {
+        targetExisting = existingByCode.get(inputCode.toLowerCase());
+      } else if (inputEmail && existingByEmail.has(inputEmail.toLowerCase())) {
+        targetExisting = existingByEmail.get(inputEmail.toLowerCase());
+      }
+
+      try {
+        if (targetExisting) {
+          // ==================== GHI ĐÈ THÔNG TIN (UPDATE / OVERWRITE) ====================
+          const newCode = inputCode || targetExisting.employeeCode;
+          let newEmail = targetExisting.email;
+
+          if (inputEmail && inputEmail.toLowerCase() !== targetExisting.email.toLowerCase()) {
+            const emailHolder = existingByEmail.get(inputEmail.toLowerCase());
+            if (emailHolder && emailHolder.id !== targetExisting.id) {
+              errors.push({
+                row: excelRowNum,
+                message: `Email "${inputEmail}" đã được sử dụng bởi nhân viên khác (${emailHolder.fullName})`,
+              });
+              continue;
+            }
+            newEmail = inputEmail;
+          }
+
+          // Cập nhật các trường: chỉ ghi đè khi cột đó có dữ liệu trong dòng Excel
+          const updatedDepartment = mapped.department || targetExisting.department;
+          const updatedPosition = mapped.position || targetExisting.position;
+          const updatedStatus = mappedStatus || targetExisting.status;
+
+          const updatedRecord = await prisma.employee.update({
+            where: { id: targetExisting.id },
             data: {
-              employeeCode: emp.employeeCode,
-              fullName: emp.fullName,
-              email: emp.email,
-              department: emp.department,
-              position: emp.position,
-              status: emp.status,
+              employeeCode: newCode,
+              fullName: fullName,
+              email: newEmail,
+              department: updatedDepartment,
+              position: updatedPosition,
+              status: updatedStatus,
             },
           });
+
+          existingByCode.set(newCode.toLowerCase(), updatedRecord);
+          existingByEmail.set(newEmail.toLowerCase(), updatedRecord);
+          usedCodes.add(newCode.toLowerCase());
+          usedEmails.add(newEmail.toLowerCase());
+
           updatedCount++;
         } else {
-          // Create new employee
-          await prisma.employee.create({
+          // ==================== THÊM MỚI NHÂN VIÊN (CREATE) ====================
+          let finalCode = inputCode;
+          if (!finalCode) {
+            do {
+              finalCode = `NV${String(fallbackCodeCounter++).padStart(4, '0')}`;
+            } while (usedCodes.has(finalCode.toLowerCase()));
+          }
+
+          let finalEmail = inputEmail;
+          if (!finalEmail) {
+            let emailAttempt = `${finalCode.toLowerCase()}@company.local`;
+            let emailIdx = 1;
+            while (usedEmails.has(emailAttempt.toLowerCase())) {
+              emailAttempt = `${finalCode.toLowerCase()}_${emailIdx++}@company.local`;
+            }
+            finalEmail = emailAttempt;
+          } else if (usedEmails.has(finalEmail.toLowerCase())) {
+            errors.push({
+              row: excelRowNum,
+              message: `Email "${finalEmail}" đã tồn tại trên hệ thống`,
+            });
+            continue;
+          }
+
+          const department = mapped.department || 'Chưa phân loại';
+          const position = mapped.position || 'Nhân viên';
+          const status = mappedStatus || 'ACTIVE';
+
+          const createdRecord = await prisma.employee.create({
             data: {
-              employeeCode: emp.employeeCode,
-              fullName: emp.fullName,
-              email: emp.email,
-              department: emp.department,
-              position: emp.position,
-              status: emp.status,
+              employeeCode: finalCode,
+              fullName,
+              email: finalEmail,
+              department,
+              position,
+              status,
             },
           });
+
+          existingByCode.set(finalCode.toLowerCase(), createdRecord);
+          existingByEmail.set(finalEmail.toLowerCase(), createdRecord);
+          usedCodes.add(finalCode.toLowerCase());
+          usedEmails.add(finalEmail.toLowerCase());
+
           createdCount++;
         }
       } catch (err: unknown) {
         errors.push({
-          row: emp.rowIndex,
-          message: `Lỗi lưu nhân viên "${emp.fullName}": ${err instanceof Error ? err.message : 'Lỗi không xác định'}`,
+          row: excelRowNum,
+          message: `Lỗi lưu nhân viên "${fullName}": ${err instanceof Error ? err.message : 'Lỗi không xác định'}`,
         });
       }
     }
@@ -366,7 +594,7 @@ export async function POST(request: NextRequest) {
       created: createdCount,
       updated: updatedCount,
       errors,
-      message: `Đã xử lý xong: Thêm mới ${createdCount} nhân viên, Cập nhật ${updatedCount} nhân viên${
+      message: `Đã xử lý xong: Ghi đè cập nhật ${updatedCount} nhân viên, Thêm mới ${createdCount} nhân viên${
         errors.length > 0 ? `, Có ${errors.length} dòng lỗi` : ''
       }`,
     });
